@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # IMS - Inventory Management System
 
 ## Running with Docker
@@ -64,3 +65,6 @@ npm start
 ```
 
 4. Access the application at http://localhost:3000
+=======
+# Inventory-Management-System
+>>>>>>> 264068c0bc7ee0f68bdda8a9ff1d0feb6a241ed6
