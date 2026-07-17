@@ -1,15 +1,31 @@
-<<<<<<< HEAD
 # IMS - Inventory Management System
 
-## Running with Docker
+A full-stack inventory management application for tracking stock items, categories, and sales.
 
-This application can be run in Docker containers for consistent deployment across different environments.
+## Tech Stack
+
+- **Frontend:** React 18, React Router, Chart.js, Axios
+- **Backend:** Spring Boot 3.4 (Java 17), Spring Security, Spring Data MongoDB
+- **Database:** MongoDB 5.0
+
+## Features
+
+- Add, update, and remove inventory items
+- Organize items by category
+- Record sales and track sales history per item
+- Low-stock alerts based on configurable minimum stock levels
+- Sales charts and dashboard overview
+- Bulk price updates
+
+## Architecture
+
+## Running with Docker
 
 ### Prerequisites
 
 - [Docker](https://www.docker.com/get-started) and Docker Compose installed
 
-### Running the application
+### Steps
 
 1. Clone the repository
 2. Navigate to the project root directory
@@ -21,43 +37,40 @@ docker-compose up -d
 
 4. Access the application at http://localhost:3000
 
-### Architecture
+Default login: `admin` / `admin123`
 
-The application consists of:
-- Frontend: React application on port 3000
-- Backend: Spring Boot API on port 8080
-- Database: MongoDB on port 27017
+### Useful commands
 
-### Troubleshooting
-
-If you experience connectivity issues:
-
-1. Check container status:
 ```bash
-docker-compose ps
+docker-compose ps                 # check container status
+docker-compose logs -f backend    # tail backend logs
+docker-compose logs -f frontend   # tail frontend logs
+docker-compose down               # stop everything
+docker-compose down -v            # stop and wipe the MongoDB volume
 ```
 
-2. View logs for specific services:
+## Running Locally (without Docker)
+
+### Prerequisites
+
+- Java 17 + Maven
+- Node.js 18+ and npm
+- MongoDB running locally on port 27017
+
+### Steps
+
+1. Start MongoDB:
 ```bash
-docker-compose logs frontend
-docker-compose logs backend
-docker-compose logs mongodb
+mongod --dbpath /path/to/your/data/dir
 ```
 
-3. Make sure all services are running on the same network.
-
-## Running locally (non-Docker)
-
-To run locally:
-
-1. Start MongoDB server on localhost:27017
 2. Run the backend:
 ```bash
 cd backend
 mvn spring-boot:run
 ```
 
-3. Run the frontend:
+3. Run the frontend (separate terminal):
 ```bash
 cd frontend
 npm install
@@ -65,6 +78,10 @@ npm start
 ```
 
 4. Access the application at http://localhost:3000
-=======
-# Inventory-Management-System
->>>>>>> 264068c0bc7ee0f68bdda8a9ff1d0feb6a241ed6
+
+## Project Structure
+## Notes
+
+- Authentication currently uses hardcoded admin credentials for demo purposes.
+- API endpoints are open (no auth enforcement) in the current configuration — intended for local/dev use only, not production.
+
