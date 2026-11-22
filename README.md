@@ -42,25 +42,10 @@ Default login: `admin` / `admin123`
 ### Useful commands
 
 ```bash
-docker-compose ps                 # check container status
-docker-compose logs -f backend    # tail backend logs
-docker-compose logs -f frontend   # tail frontend logs
-docker-compose down               # stop everything
-docker-compose down -v            # stop and wipe the MongoDB volume
+docker-compose ps
 ```
 
-## Running Locally (without Docker)
-
-### Prerequisites
-
-- Java 17 + Maven
-- Node.js 18+ and npm
-- MongoDB running locally on port 27017
-
-### Steps
-
-1. Start MongoDB:
-
+2. View logs for specific services:
 ```bash
 mongod --dbpath /path/to/your/data/dir
 ```
@@ -72,8 +57,7 @@ cd backend
 mvn spring-boot:run
 ```
 
-3. Run the frontend (separate terminal):
-
+3. Run the frontend:
 ```bash
 cd frontend
 npm install
@@ -81,16 +65,6 @@ npm start
 ```
 
 4. Access the application at http://localhost:3000
-
-## Project Structure
-
-## Notes
-
-- Authentication currently uses hardcoded admin credentials for demo purposes.
-- API endpoints are open (no auth enforcement) in the current configuration — intended for local/dev use only, not production.
-
-<!-- ## Contributors
-
-- Yash Athawale
-- Vishwajit Patil
-- Lalit Saindaane -->
+=======
+# Inventory-Management-System
+>>>>>>> 264068c0bc7ee0f68bdda8a9ff1d0feb6a241ed6
