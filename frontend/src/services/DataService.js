@@ -81,16 +81,9 @@ class DataService {
                 }
             }
 
-            // If all endpoints failed, try direct call without baseURL
+            // If all endpoints failed, throw
             if (!response) {
-                try {
-                    console.log('Trying direct endpoint call...');
-                    response = await axios.get('http://localhost:8080/api/items');
-                    console.log('Direct endpoint successful:', response.data);
-                } catch (directErr) {
-                    console.error('Direct call also failed:', directErr);
-                    throw lastError || directErr;
-                }
+                throw lastError || new Error('All endpoints failed');
             }
 
             // Make sure we don't lose any data, like item ID
@@ -154,16 +147,9 @@ class DataService {
                 }
             }
 
-            // If all endpoints failed, try direct call without baseURL
+            // If all endpoints failed, throw
             if (!response) {
-                try {
-                    console.log('Trying direct endpoint call...');
-                    response = await axios.get('http://localhost:8080/api/categories');
-                    console.log('Direct endpoint successful:', response.data);
-                } catch (directErr) {
-                    console.error('Direct call also failed:', directErr);
-                    throw lastError || directErr;
-                }
+                throw lastError || new Error('All category endpoints failed');
             }
 
             if (!Array.isArray(response.data)) {
@@ -231,27 +217,6 @@ class DataService {
         } catch (error) {
             console.error('Error adding item:', error);
 
-            // Try direct API call as last resort
-            try {
-                console.log('Trying direct API call to add item...');
-                const formattedItem = {
-                    name: itemData.name,
-                    category: itemData.category,
-                    description: itemData.description || '',
-                    quantity: parseInt(itemData.quantity) || 0,
-                    minStock: parseInt(itemData.minStock) || 5,
-                    sales: parseInt(itemData.sales) || 0,
-                    imageUrl: itemData.imageUrl || itemData.image || this.getDefaultImageForCategory(itemData.category),
-                    price: parseFloat(itemData.price) || 0
-                };
-
-                const directResponse = await axios.post('http://localhost:8080/api/items', formattedItem);
-                console.log('Item added with direct API call:', directResponse.data);
-                return directResponse.data;
-            } catch (directError) {
-                console.error('Direct API call also failed:', directError);
-            }
-
             if (error.response) {
                 console.error('Response status:', error.response.status);
                 console.error('Response data:', error.response.data);
@@ -316,37 +281,6 @@ class DataService {
             return response.data;
         } catch (error) {
             console.error('Error updating item:', error);
-
-            // Try direct API call as last resort
-            try {
-                console.log('Trying direct API call to update item...');
-                const formattedItem = {
-                    name: itemData.name,
-                    category: itemData.category,
-                    description: itemData.description || '',
-                    quantity: parseInt(itemData.quantity) || 0,
-                    minStock: parseInt(itemData.minStock) || 5,
-                    imageUrl: itemData.imageUrl || itemData.image || this.getDefaultImageForCategory(itemData.category),
-                    price: parseFloat(itemData.price) || 0
-                };
-
-                // Again, include the _id if it exists
-                if (itemData._id) {
-                    formattedItem._id = itemData._id;
-                }
-
-                console.log('Direct API call with formatted item:', formattedItem);
-
-                const directResponse = await axios.put(`http://localhost:8080/api/items/${itemId}`, formattedItem);
-                console.log('Item updated with direct API call:', directResponse.data);
-                return directResponse.data;
-            } catch (directError) {
-                console.error('Direct API call also failed:', directError);
-                if (directError.response) {
-                    console.error('Response status:', directError.response.status);
-                    console.error('Response data:', directError.response.data);
-                }
-            }
 
             if (error.response) {
                 console.error('Response status:', error.response.status);
@@ -418,27 +352,6 @@ class DataService {
         } catch (error) {
             console.error('Error removing item:', error);
 
-            // Try direct API call as last resort
-            try {
-                if (quantity !== null) {
-                    // For partial removal, try direct API call to update quantity
-                    console.log('Trying direct API call to update quantity...');
-                    const directResponse = await axios.patch(`http://localhost:8080/api/items/${itemId}/quantity`, {
-                        quantity: -quantity
-                    });
-                    console.log('Item quantity updated with direct API call:', directResponse.data);
-                    return directResponse.data;
-                } else {
-                    // For complete removal, try direct API call to delete
-                    console.log('Trying direct API call to remove item...');
-                    const directResponse = await axios.delete(`http://localhost:8080/api/items/${itemId}`);
-                    console.log('Item removed with direct API call:', directResponse.data);
-                    return directResponse.data;
-                }
-            } catch (directError) {
-                console.error('Direct API call also failed:', directError);
-            }
-
             if (error.response) {
                 console.error('Response status:', error.response.status);
                 console.error('Response data:', error.response.data);
@@ -478,18 +391,10 @@ class DataService {
                 }
             }
 
-            // If all endpoints failed, try direct call without baseURL
+            // If all endpoints failed, generate mock data
             if (!response) {
-                try {
-                    console.log('Trying direct endpoint call...');
-                    response = await axios.get('http://localhost:8080/api/sales');
-                    console.log('Direct endpoint successful:', response.data);
-                } catch (directErr) {
-                    console.error('Direct call also failed, generating mock data instead:', directErr);
-
-                    // Generate realistic mock data
-                    return await this.generateMockSalesData();
-                }
+                console.error('All sales endpoints failed, generating mock data instead');
+                return await this.generateMockSalesData();
             }
 
             return response.data;
@@ -745,18 +650,6 @@ class DataService {
         } catch (error) {
             console.error('Error selling item:', error);
 
-            // Try direct API call as last resort
-            try {
-                console.log('Trying direct API call to sell item...');
-                const directResponse = await axios.post(`http://localhost:8080/api/items/${itemId}/sell`, {
-                    quantity: quantityToSell
-                });
-                console.log('Item sold with direct API call:', directResponse.data);
-                return directResponse.data;
-            } catch (directError) {
-                console.error('Direct API call also failed:', directError);
-            }
-
             if (error.response) {
                 console.error('Response status:', error.response.status);
                 console.error('Response data:', error.response.data);
@@ -884,10 +777,7 @@ class DataService {
             }
 
             if (!response) {
-                // If all endpoints failed, try direct call without baseURL
-                console.log('Trying direct endpoint call for sales history...');
-                response = await axios.get(`http://localhost:8080/api/sales/history/${itemId}`);
-                console.log('Direct endpoint successful:', response.data);
+                throw lastError || new Error('All sales history endpoints failed');
             }
 
             return response.data;
@@ -926,10 +816,7 @@ class DataService {
             }
 
             if (!response) {
-                // If all endpoints failed, try direct call without baseURL
-                console.log('Trying direct endpoint call to update prices...');
-                response = await axios.patch('http://localhost:8080/api/items/update-prices');
-                console.log('Direct endpoint successful:', response.data);
+                throw lastError || new Error('All update-prices endpoints failed');
             }
 
             return response.data;

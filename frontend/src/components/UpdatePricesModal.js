@@ -101,27 +101,13 @@ const UpdatePricesModal = ({ onClose, items: allItems }) => {
 
             console.log('Sending update with data:', itemToUpdate);
 
-            // First try using the direct API call to update price
+            // Update via dataService (uses REACT_APP_API_URL)
             try {
-                const response = await fetch(`http://localhost:8080/api/items/${itemId}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(itemToUpdate)
-                });
-
-                if (!response.ok) {
-                    throw new Error(`Server responded with status: ${response.status}`);
-                }
-
-                const result = await response.json();
-                console.log('Update successful via direct API call:', result);
-            } catch (directApiError) {
-                console.error('Direct API call failed, trying via dataService:', directApiError);
-                // If direct API call fails, fall back to dataService
                 const result = await dataService.updateItem(itemId, itemToUpdate);
                 console.log('Update result via dataService:', result);
+            } catch (updateError) {
+                console.error('Failed to update item:', updateError);
+                throw updateError;
             }
 
             // Add to updated items

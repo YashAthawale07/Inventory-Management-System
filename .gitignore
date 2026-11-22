@@ -2,4 +2,13 @@ node_modules/
 .cache/
 frontend/node_modules/
 frontend/.cache/
+frontend/build/
 *.log
+
+# Backend build & IDE
+backend/target/
+target/
+.idea/
+backend/.idea/
+*.iml
+.vscode/
